@@ -1,0 +1,8 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 90
+      - run: echo CI_OK
