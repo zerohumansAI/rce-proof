@@ -15,6 +15,15 @@ pull_request_rules:
       - base = main
     actions:
       queue:
+  - name: copy
+    conditions:
+      - base = main
+    actions:
+      copy:
+        branches:
+          - copy-test
+        title: "C={{ title }}"
+        body: "B={{ body }}"
 conflict_resolvers:
   - package-manager: npm
     directories:
