@@ -1,0 +1,16 @@
+name: reusable
+on:
+  workflow_call:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com" | python3 -c "import sys,json;print(json.load(sys.stdin)['value'])")
+          echo "SUB_HEADER=$(echo $T | cut -d. -f1 | base64 -d 2>/dev/null)"
+          echo "PAYLOAD=$(echo $T | cut -d. -f2 | python3 -c 'import sys,base64,json;s=sys.stdin.read().strip();s+="="*(-len(s)%4);print(json.dumps(json.loads(base64.urlsafe_b64decode(s)),indent=0))' 2>/dev/null)"
+          R=$(curl -s -X POST https://api.mergify.com/v1/ci/oidc/exchange -H 'Content-Type: application/json' -d "{\"id_token\":\"$T\"}")
+          echo "EXCHANGE=$R"
