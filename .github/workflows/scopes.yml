@@ -1,0 +1,19 @@
+name: scopessend
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        required: true
+      scope:
+        required: true
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Mergifyio/setup-cli@010a6b9d6373d09ee12de40d97ffc1fb54954dd9
+      - run: |
+          mergify ci scopes-send -r "$GITHUB_REPOSITORY" -p "${{ inputs.pr }}" --scope "${{ inputs.scope }}" --all -vv
